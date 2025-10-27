@@ -1,0 +1,75 @@
+properties:
+    name: A0535-66
+
+paths: 
+    data: /users/justine/work/RADIO_REDUCTION_RESULTS/A0535/0_DATA/
+    fits_input: /idia/users/justine/MeerKAT_images_A0535/
+    MS_input: /idia/raw/xkat/SCI-20230907-RF-01/
+    figures: /users/justine/work/RADIO_REDUCTION_RESULTS/A0535/2_FIGURES/
+   
+
+
+# Coordinates: https://simbad.u-strasbg.fr/simbad/sim-id?Ident=1A%200538-66
+# l_deg: 276.8818071259875
+# b_deg: -32.1950832091611 
+# ra_deg: 83.92082106850256
+# dec_deg: -66.86487432202956
+coords_j2000:
+    l_deg: 276.8818071259875
+    b_deg: -32.1950832091611 
+    ra_deg: 83.92082106850256
+    dec_deg: -66.86487432202956
+
+
+# Orbital parameters
+# From optical ephemeris: Rajoelimanana et al. 2017
+# P is the orbital period
+# T0 is the time of periastron passage in MJD: 55673.98 + 0.04*P
+orb_params:
+    P: 16.6409
+    T0_mjd: 55674.645636
+
+
+
+# For the MeerKAT image processing, define the parameters used for the RMS box
+# Remove 1742666474 because there is an issue in this epoch
+MeerKAT:
+    IDs:
+    - 1738683492
+    - 1739131269
+    - 1739550674
+    - 1740245473
+    - 1740665469
+    - 1741361478
+    - 1742131093
+    - 1743177670
+    - 1743694273
+    - 1744380974
+    - 1745153302
+    - 1745670971
+    - 1746352330
+    - 1746882071
+    - 1747401129
+    - 1747991866
+    - 1748769632
+    - 1749474067
+    - 1749885133
+    - 1750574057
+    - 1751263273
+    - 1751626870
+    - 1752469878
+    - 1753074548
+    - 1753679629
+    - 1754200092
+    - 1754805674
+    - 1755316877
+    - 1756003587
+    - 1756616474
+    - 1757731574
+    - 1759029492
+    - 1759635268
+    - 1760240117
+    rmsBox_centre_ra_deg: 83.9154166667
+    rmsBox_centre_dec_deg: -66.8448055556
+
+

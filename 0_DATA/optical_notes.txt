@@ -1,0 +1,48 @@
+05 35 40.9971 , -66 51 53.5476
+https://www.astrouw.edu.pl/~jskowron/ra-dec/?q=05%3A35%3A41.0+-66%3A51%3A53.55
+
+------------------------------------
+
+ATLAS:
+
+https://fallingstar-data.com/forcedphot/
+
+Starting 59560
+
+Forced photometry for the source in ATLAS, starting 2021-12-13. 
+
+A0535.txt:
+- Forced photometry on the difference images
+- A reference image is subtracted before measuring the flux at the source location
+
+
+A0535_input.txt:
+- Photometry on the input/target images. 
+- The input photometry is estimated directly from the target frames without subtracting the reference image. 
+
+
+Given that the source is variable, there could be some flux in the reference image and so maybe the input photometry might be more useful.
+
+Data:
+- The 'F' column stands for filter. ATLAS uses 2 filters - cyan (c) and orange (o). These are broad, composite filters where c ~ (g+r) and o ~ (r+i). Most of the data will be in o band. 
+- The most important columns are 'uJy' and 'duJy' - these represent the flux (in micro Jansky) and the error on the flux measurement. 
+- It is a good idea to ignore data points where the error is higher than around 200 micro Jansky, i.e. duJy > 200.
+
+
+Filter wavelengths:
+https://atlas.fallingstar.com/specifications.php
+
+
+
+
+------------------------------------
+
+
+MEERLICHT:
+- 6 bands
+
+
+There are a few magnitude columns, I've been told to primarily use the MAG_ZOGY_PLUSREF column for the photometry. This takes the flux in the difference images, and adds the flux in the reference image to that and converts it to AB magnitudes. Apparently this is the best way to do it for crowded fields, but 'MAG_OPT' should produce very similar results.
+
+Filter wavelengths: 
+https://www.aanda.org/articles/aa/pdf/2023/04/aa45560-22.pdf
