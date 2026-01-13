@@ -1,9 +1,19 @@
+"""
+Code to calculate radio polarisation upper limits. 
+"""
+
+##################################################################################################
+## IMPORTS
+
 from scipy.special import iv # modified Bessel function of the first kind of order zero 
 from scipy.integrate import quad # numerical integration function
 import numpy as np
 
-# From Vaillancourt (2006)
-def polarization_limits(p, dp, confidence=0.9973, tol=1e-8):
+
+##################################################################################################
+
+## From Vaillancourt (2006)
+def polarisation_limits(p, dp, confidence=0.9973, tol=1e-8):
     """
     Calculate the polarization limit for a given confidence interval.
 
@@ -38,3 +48,5 @@ def polarization_limits(p, dp, confidence=0.9973, tol=1e-8):
             p0_min = mid
 
     return p0_max
+
+##################################################################################################

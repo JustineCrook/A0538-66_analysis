@@ -9,7 +9,7 @@ paths:
    
 
 
-# Coordinates: https://simbad.u-strasbg.fr/simbad/sim-id?Ident=1A%200538-66
+# Coordinates of the source: https://simbad.u-strasbg.fr/simbad/sim-id?Ident=1A%200538-66
 # l_deg: 276.8818071259875
 # b_deg: -32.1950832091611 
 # ra_deg: 83.92082106850256
@@ -22,17 +22,20 @@ coords_j2000:
 
 
 # Orbital parameters
-# From optical ephemeris: Rajoelimanana et al. 2017
+# From Ducci et al. (2022): Porb = 16.64002 ± 0.00026 days,T0 (optical max) = MJD 55673.71 ± 0.05 
+# Note... There was a previous optical ephemeris by Rajoelimanana et al. 2017
 # P is the orbital period
-# T0 is the time of periastron passage in MJD: 55673.98 + 0.04*P
+# T0 is the time of the optical maximum 
 orb_params:
-    P: 16.6409
-    T0_mjd: 55674.645636
+    P: 16.64002 # 16.6409   
+    T0_mjd: 55673.71 # 55674.645636 #  # 55673.98 # 
 
 
 
 # For the MeerKAT image processing, define the parameters used for the RMS box
-# Remove 1742666474 because there is an issue in this epoch
+# Removed 1742666474 because there is an issue in this epoch
+# RMS box is the region used for the box to calculate the RMS
+# In Galactic coordinates, the RMS box is Galactic l: 276.8584716250282 & Galactic b: -32.19924561047847
 MeerKAT:
     IDs:
     - 1738683492

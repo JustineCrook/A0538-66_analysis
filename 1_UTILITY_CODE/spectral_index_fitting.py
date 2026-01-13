@@ -1,3 +1,11 @@
+"""
+Code to fit the results for the flux densities as a function of frequency (i.e. sub-band flux densities) to extract spectral indices. 
+We assume a power law model for the flux density as a function of frequency. 
+"""
+
+####################################################################################
+## IMPORTS
+
 import numpy as np
 import linmix
 import matplotlib.pyplot as plt
@@ -6,6 +14,7 @@ import scipy.odr as odr
 import sys, yaml, json
 
 ####################################################################################
+## GET THE REQUIRED PARAMETERS
 
 with open("/users/justine/work/RADIO_REDUCTION_RESULTS/A0535/1_UTILITY_CODE/A0535_parameters.yaml", "r", encoding="utf-8") as f:
     config = yaml.safe_load(f)   
@@ -14,7 +23,11 @@ input_file = config["paths"]["data"]
 
 ####################################################################################
 
+
 def read_subband_fluxes(ID =None):
+    """
+    Read the results for the flux densities as a function of frequency.
+    """
 
     if ID==None: input = input_file +"meerkat_subband_flux_densities.txt"
     else: input= input_file+f"meerkat_subband_flux_densities_{ID}.txt"
@@ -45,156 +58,57 @@ def read_subband_fluxes(ID =None):
 
             data.append((ID, mid_MJD, fluxes, fluxes_unc, fluxes_uplims))
 
-    # print everything
+    ## Print everything
     if freqs is not None:
         print("Frequencies:", freqs)
 
     for ID, mid_MJD, fluxes, fluxes_unc, fluxes_uplims in data:
         print("ID:", ID)
         print("mid_MJD: ", mid_MJD)
-        print("  fluxes:", fluxes)
-        print("  fluxes_unc:", fluxes_unc)
-        print("  fluxes_uplims:", fluxes_uplims)
+        print("fluxes:", fluxes)
+        print("fluxes_unc:", fluxes_unc)
+        print("fluxes_uplims:", fluxes_uplims)
         print()
 
     return freqs, data
 
 
-    
+####################################################################################    
 
 
-def odr_fit(freqs, fluxes, fluxes_unc, normalise=True):
+def linmix_fit(freqs, fluxes, fluxes_unc, fluxes_uplims, normalise =True, xsig=False):
+    """
+    Fit the flux density as a function of frequency using the linmix package.
+    IMPORTANT: linmix has an additional scatter term in the y direction. 
 
-    # Get rid of nans
-    mask = ~np.isnan(fluxes)
-    freqs = freqs[mask]
-    fluxes = fluxes[mask]
-    fluxes_unc = fluxes_unc[mask]
+    If normalise=True, I normalise the flux densities and frequencies before conducting the fit. 
+    This gives quite identical results compared to when I do not normalise. 
+    y = k x^alpha
+    y/y0 = x0^alpha k/y0 (x/x0)^alpha
+    log10(y/y0) = alpha*log10(x0) + log10(k/y0) + alpha*log10(x/x0), where the first two terms are the intercept in this case
 
-    # Linear regression to a model 
-    # log(F) = alpha * log(nu) + k
+    If xsig = True, conduct the fit with uncertainties on the x values (i.e. frequencies) too.
+    This has a negligible impact on the results.
+    """
 
-    if normalise:
-        freq_med = np.median(freqs)
-        x = np.log10(freqs/ freq_med)
-        
-        flux_med = np.median(fluxes)
-        y = np.log10(fluxes/ flux_med) 
-
-        #dy = 0.5* ( np.log10(fluxes/ flux_med + fluxes_unc/ flux_med ) - np.log10(fluxes/ flux_med  - fluxes_unc/ flux_med ) ) 
-        #print(dy)
-
-        # Conservative error estimate
-        norm_flux = fluxes / flux_med
-        norm_unc = fluxes_unc / flux_med
-        log_flux = np.log10(norm_flux)
-        log_upper = np.log10(norm_flux + norm_unc)
-        log_lower = np.log10(norm_flux - norm_unc)
-        #dy = np.maximum( np.log10(fluxes/ flux_med + fluxes_unc/ flux_med ) - np.log10(fluxes/ flux_med), np.log10(fluxes/ flux_med) - np.log10(fluxes/ flux_med  - fluxes_unc/ flux_med )  )
-        dy = np.maximum(log_upper - log_flux, log_flux - log_lower)
-
-    else: 
-
-        x = np.log10(freqs)
-        y = np.log10(fluxes)
-        dy = np.maximum( np.log10(fluxes + fluxes_unc) - np.log10(fluxes), np.log10(fluxes) - np.log10(fluxes - fluxes_unc) ) 
-
-        
-    # Define the linear model for ODR
-    def linear_func(beta, x):
-        return beta[0] * x + beta[1]
-    
-    # Create a model object
-    model = odr.Model(linear_func)
-    
-    # Create a data object with errors
-    data = odr.RealData(x, y, sy=dy)
-    
-    # Set up the ODR with an initial guess
-    odr_instance = odr.ODR(data, model, beta0=[1.0, 0.0])
-    
-    # Run the regression
-    output = odr_instance.run()
-    
-    # Get the fitted parameters
-    slope, intercept = output.beta
-    slope_err, intercept_err = output.sd_beta
-    print(f"Fitted parameters:")
-    print(f"  Slope = {slope:.3f} ± {slope_err:.3f}")
-    print(f"  Intercept = {intercept:.3f} ± {intercept_err:.3f}")
-    
-    
-    # Plot the results on the scale on which it was fitted 
-    plt.figure(figsize=(15,8))
-    plt.errorbar(x, y, yerr=dy,  fmt='.', ms=2, mec='blue', mfc='blue', capsize=0.5, ecolor="black", elinewidth=0.4)
-    plt.plot(x, slope * x + intercept, color='blue', label=f"fit (α = {slope:.2f} ± {slope_err:.2f})")
-    if normalise: 
-        plt.xlabel("Log (frequency / f_med)")
-        plt.ylabel("Log (flux density / F_med)")
-    else: 
-        plt.xlabel("Log (frequency)")
-        plt.ylabel("Log (flux density)")
-        
-    plt.legend()
-    plt.show()
-
-    if normalise:
-        # Back on normal scale
-        x_plot = np.linspace(min(freqs), max(freqs), 20)
-        F_fit = flux_med*(x_plot/ freq_med)**slope
-        plt.figure(figsize=(15,8))
-        plt.errorbar(freqs, fluxes, yerr=fluxes_unc, fmt='.', ms=2, mec='blue', mfc='blue', capsize=0.5, ecolor="black", elinewidth=0.4)
-        plt.plot(x_plot, F_fit, color="blue")
-        plt.xlabel("Frequency [GHz]")
-        plt.ylabel("Flux density [Jy]")
-        plt.show()
-        
-
-
-
-
-"""
-Note, if wanted another naive way that doesn't account for upper limits:
-from scipy.stats import linregress
-
-# Linear fit: log(S) = alpha * log(nu) + const
-slope, intercept, r_value, p_value, std_err = linregress(x, y)
-alpha = slope
-
-# Optional: plot
-plt.plot(x, y, "o", label="data")
-plt.plot(x, slope * x + intercept, label=f"fit (α={alpha:.2f})")
-plt.xlabel("log₁₀(ν)")
-plt.ylabel("log₁₀(S)")
-plt.legend()
-plt.show()
-
-print(f"Spectral index α = {alpha:.4f} ± {std_err:.4f}")
-"""
-
-
-
-# linmix has an additional scatter term in the y direction
-def linmix_fit(freqs, fluxes, fluxes_unc, fluxes_uplims, normalise =True):
-
+    ## Process the data
+    # Convert to nunpy arrays
     freqs= np.array(freqs)
     fluxes = np.array(fluxes)
     fluxes_unc = np.array(fluxes_unc)
     fluxes_uplims=np.array(fluxes_uplims)
-
-    # Move the uplim fluxes to the fluxes array
-    uplim_mask = ~np.isnan(fluxes_uplims)
-    print(uplim_mask)
+    # For upper limits: Move the uplim fluxes to the fluxes array, and let the corresponding element in the array 'delta' be 0 (i.e., False). 
+    uplim_mask = ~np.isnan(fluxes_uplims) # True when fluxes_uplims is not NaN
     fluxes[uplim_mask] = fluxes_uplims[uplim_mask]
     fluxes_unc[uplim_mask] = fluxes_uplims[uplim_mask] / 3
-    delta = np.isnan(fluxes_uplims).astype(int)
+    delta = np.isnan(fluxes_uplims).astype(int) # 1 when fluxes_uplims is NaN, and 0 otherwise 
 
-    
+    ## Do not conduct the fitting if more than half of the sub-band flux densities are upper limits
     if sum(uplim_mask)>8: 
         print("Too many upper limits...")
         return np.nan, np.nan
 
-    # Get rid of nans
+    ## Get rid of NaNs
     mask = ~np.isnan(fluxes)
     freqs = freqs[mask]
     fluxes = fluxes[mask]
@@ -203,47 +117,60 @@ def linmix_fit(freqs, fluxes, fluxes_unc, fluxes_uplims, normalise =True):
     uplim_mask = uplim_mask[mask]
     delta = delta[mask]
 
+    ## Calculate delta_frequency
+    freqs_unc = 0.5*(freqs[1]-freqs[0]) * np.ones(len(freqs))
     
+    
+    if normalise: # normalise the data
 
-    if normalise:
         freq_med = np.median(freqs)
-        x = np.log10(freqs/ freq_med)
+        norm_freqs = freqs / freq_med
+        norm_unc = freqs_unc / freq_med
+        x = np.log10(norm_freqs)
         
         flux_med = np.median(fluxes)
-        y = np.log10(fluxes/ flux_med) 
-
-        #dy = 0.5* ( np.log10(fluxes/ flux_med + fluxes_unc/ flux_med ) - np.log10(fluxes/ flux_med  - fluxes_unc/ flux_med ) ) 
-        #print(dy)
-
-        # Conservative error estimate
         norm_flux = fluxes / flux_med
         norm_unc = fluxes_unc / flux_med
-        log_flux = np.log10(norm_flux)
+        y = np.log10(norm_flux) 
+
+        # Conservative error estimate -- take the maximum of the upper and lower uncertainty
+        log_flux = y
         log_upper = np.log10(norm_flux + norm_unc)
         log_lower = np.log10(norm_flux - norm_unc)
-        #dy = np.maximum( np.log10(fluxes/ flux_med + fluxes_unc/ flux_med ) - np.log10(fluxes/ flux_med), np.log10(fluxes/ flux_med) - np.log10(fluxes/ flux_med  - fluxes_unc/ flux_med )  )
         dy = np.maximum(log_upper - log_flux, log_flux - log_lower)
+        # Alternative error estimate:
+        # dy = 0.5* ( np.log10(fluxes/ flux_med + fluxes_unc/ flux_med ) - np.log10(fluxes/ flux_med  - fluxes_unc/ flux_med ) ) 
+        # print(dy)
 
-    else: 
-
+        if xsig: # get uncertainties on the frequencies too
+            log_freqs = x
+            log_upper = np.log10(norm_freqs + norm_unc)
+            log_lower = np.log10(norm_freqs - norm_unc)
+            dx = np.maximum(log_upper - log_flux, log_flux - log_lower)   
+        else: # use no uncertainties on the frequencies
+            dx = None
+    
+    else: # no normalisation
         x = np.log10(freqs)
         y = np.log10(fluxes)
         dy = np.maximum( np.log10(fluxes + fluxes_unc) - np.log10(fluxes), np.log10(fluxes) - np.log10(fluxes - fluxes_unc) ) 
+        if xsig: dx = np.maximum( np.log10(freqs + freqs_unc) - np.log10(freqs), np.log10(freqs) - np.log10(freqs - freqs_unc) ) 
+        else: dx = None 
 
 
-    # Run linmix
-    lm = linmix.LinMix(x=x, y=y, xsig=None, ysig=dy, delta=delta, K=3, parallelize=False, seed=5)
+    ## Run linmix
+    lm = linmix.LinMix(x=x, y=y, xsig=dx, ysig=dy, delta=delta, K=3, parallelize=False, seed=5)
     lm.run_mcmc(miniter=5000,maxiter=5000,silent=True)
 
     
-    # Extract the fitted parameters
+    ## Extract the fitted parameters
     alphas = []
     betas = []
     sigmas = []
     for i in range(len(lm.chain)):
         alphas.append(lm.chain[i]['alpha']) # alpha = y-intercept = c, i.e. log(Xi)
         betas.append(lm.chain[i]['beta']) # m, i.e. slope beta
-        sigmas.append(lm.chain[i]['sigsqr']) # "spread" of data around best-fit
+        sigmas.append(np.sqrt(lm.chain[i]['sigsqr'])) # "spread" of data around best-fit
 
     alpha_16 = np.percentile(alphas,16)
     alpha_50 = np.percentile(alphas,50) # median
@@ -259,8 +186,8 @@ def linmix_fit(freqs, fluxes, fluxes_unc, fluxes_uplims, normalise =True):
     sigma_84 = np.percentile(sigmas,84)
     sigma_mean = np.mean(sigmas)
 
-    print ('Alpha =', np.round(alpha_50,3), ' -'+str(np.round(alpha_50 - alpha_16,3)), '+'+str(np.round(alpha_84- alpha_50,3)) )
-    print ('Beta =', np.round(beta_50,3), ' -'+str(np.round(beta_50-beta_16,3)), '+'+str(np.round(beta_84-beta_50,3)) )
+    print ('Intercept =', np.round(alpha_50,3), ' -'+str(np.round(alpha_50 - alpha_16,3)), '+'+str(np.round(alpha_84- alpha_50,3)) )
+    print ('Slope =', np.round(beta_50,3), ' -'+str(np.round(beta_50-beta_16,3)), '+'+str(np.round(beta_84-beta_50,3)) )
     print ('Sigma =', np.round(sigma_50,3), ' -'+str(np.round(sigma_50-sigma_16,3)), '+'+str(np.round(sigma_84-sigma_50,3)) )
     print ()
 
@@ -268,9 +195,11 @@ def linmix_fit(freqs, fluxes, fluxes_unc, fluxes_uplims, normalise =True):
     intercept = alpha_50
     slope_err = np.maximum(beta_50-beta_16,beta_84-beta_50 )
 
-    # Plot the results on the scale on which it was fitted 
+    ## Set up the results plot
     plt.figure(figsize=(15,8))
-    plot, caps, bars = plt.errorbar(x, y, yerr=dy, fmt='o', ms=5, mec='blue', mfc='blue', uplims=uplim_mask, capsize=1, ecolor="black", elinewidth=0.4)
+
+    # Plot the data that was fit
+    plot, caps, bars = plt.errorbar(x, y, yerr=dy, xerr=dx, fmt='o', ms=5, mec='blue', mfc='blue', uplims=uplim_mask, capsize=1, ecolor="black", elinewidth=0.4)
     for cap in caps:
         cap.set_color('black')      # Set cap color
         cap.set_markeredgewidth(0.2)  # Set edge width
@@ -278,8 +207,7 @@ def linmix_fit(freqs, fluxes, fluxes_unc, fluxes_uplims, normalise =True):
     for bar in bars:
         bar.set_color('black')
 
-
-    
+    # Plot the results
     plt.plot(x, slope * x + intercept, color='blue', label=f"fit (α = {slope:.2f} ± {slope_err:.2f})")
     if normalise: 
         plt.xlabel("Log (frequency / f_med)")
@@ -287,24 +215,24 @@ def linmix_fit(freqs, fluxes, fluxes_unc, fluxes_uplims, normalise =True):
     else: 
         plt.xlabel("Log (frequency)")
         plt.ylabel("Log (flux density)")
-        
     plt.legend()
     plt.show()
 
-    if normalise:
-        # Back on normal scale
+    
+    if normalise: # Plot back on the original scale
+    
+
         x_plot = np.linspace(min(freqs), max(freqs), 20)
-        F_fit = flux_med*(x_plot/ freq_med)**slope
+        F_fit = flux_med*(x_plot/ freq_med)**slope * 10**intercept
+        
         plt.figure(figsize=(15,8))
-        plot, caps, bars = plt.errorbar(freqs, fluxes, yerr=fluxes_unc, fmt='o', ms=5, mec='blue', mfc='blue', uplims=uplim_mask, capsize=1, ecolor="black", elinewidth=0.4)
+        plot, caps, bars = plt.errorbar(freqs, fluxes, yerr=fluxes_unc, xerr=freqs_unc, fmt='o', ms=5, mec='blue', mfc='blue', uplims=uplim_mask, capsize=1, ecolor="black", elinewidth=0.4)
         for cap in caps:
             cap.set_color('black')      # Set cap color
             cap.set_markeredgewidth(0.2)  # Set edge width
             cap.set_markersize(7) 
         for bar in bars:
             bar.set_color('black')
-        
-        
         plt.plot(x_plot, F_fit, color="blue")
         plt.xlabel("Frequency [GHz]")
         plt.ylabel("Flux density [Jy]")
@@ -315,3 +243,4 @@ def linmix_fit(freqs, fluxes, fluxes_unc, fluxes_uplims, normalise =True):
 
 
 
+####################################################################################
