@@ -11,12 +11,12 @@ Starting 59560
 
 Forced photometry for the source in ATLAS, starting 2021-12-13. 
 
-A0535.txt:
+0_DATA/optical_ATLAS_data_ref.txt:
 - Forced photometry on the difference images
 - A reference image is subtracted before measuring the flux at the source location
 
 
-A0535_input.txt:
+0_DATA/optical_ATLAS_data.txt:
 - Photometry on the input/target images. 
 - The input photometry is estimated directly from the target frames without subtracting the reference image. 
 

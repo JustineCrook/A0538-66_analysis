@@ -1066,15 +1066,15 @@ def get_subband_fluxes_runner(IDs=mkt_IDs):
         ## For each ID, run the function get_subband_fluxes()
         for i, ID in enumerate(IDs):
 
+            ## Run get_subband_fluxes()
+            print(ID)
+            mid_MJD, fluxes, fluxes_unc, fluxes_uplims, freqs = get_subband_fluxes(ID)
+
             ## Write the header once.
             if i == 0:
                 freqs_str = ",".join(map(str, np.asarray(freqs)))
                 writer.writerow(["Frequencies:", freqs_str])
                 writer.writerow(["ID", "mid_MJD", "flux", "flux_er", "uplim_flux"])
-
-            ## Run get_subband_fluxes()
-            print(ID)
-            mid_MJD, fluxes, fluxes_unc, fluxes_uplims, freqs = get_subband_fluxes(ID)
     
             ## Reformat the results, and write them to file.
             fluxes_str = ",".join(map(str, np.asarray(fluxes)))

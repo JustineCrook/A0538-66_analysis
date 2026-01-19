@@ -163,6 +163,7 @@ def angular_distance(ra1_deg, dec1_deg, ra2_deg, dec2_deg):
     # Convert radians to arcseconds
     distance_arcsec = math.degrees(c) * 3600
     print(f"Angular distance: {distance_arcsec:.6f} arcseconds")
+    print(f"Angular distance: {distance_arcsec/60:.6f} arcminutes")
 
 
 

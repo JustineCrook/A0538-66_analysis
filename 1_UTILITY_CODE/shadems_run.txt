@@ -1,0 +1,11 @@
+singularity exec /idia/software/containers/polkat-0.1.2.sif shadems --field 'J0408-6545' --xaxis BASELINE --yaxis CORRECTED_DATA:phase:XX --colour-by ANTENNA1 --dir VISPLOTS_NEW  /scratch3/users/justine/A0535/batch_polkat/polkat_1742666474_16ch/1742666474_sdp_l0_1024ch.ms
+
+sbatch shadems.sh
+
+
+---------------------
+
+
+singularity exec /idia/software/containers/polkat-0.1.2.sif shadems --field 'J0408-6545' --xaxis BASELINE --yaxis CORRECTED_DATA:phase:XX --colour-by ANTENNA1 --dir VISPLOTS_NEW  /scratch3/users/justine/A0535/batch_polkat/polkat_1738683492_16ch/1738683492_sdp_l0_1024ch.ms
+
+

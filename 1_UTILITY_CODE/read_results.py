@@ -194,6 +194,32 @@ def get_meerlicht_data():
 
 
 
+
+def get_meerlicht_data_alt():
+    """
+    Get the MeerLICHT flux densities.
+    """ 
+
+    ## Read data into a pandas DataFrame
+    file_path = input_file + "optical_meerlicht_data.csv" 
+    df = pd.read_csv(file_path)
+
+    ## Extract required columns
+    mjds = df["MJD-OBS"].values
+    filters = df["FILTER"].values
+    filters = np.array([f[2:3] for f in filters])
+    mAB = df["MAG_OPT"].values
+    sigma_mAB = df["MAGERR_OPT"].values
+    uJy = (3.631e9)*10**(-mAB/2.5)
+    duJy = uJy * sigma_mAB * np.log(10) / 2.5 
+
+    # return values in Jy
+    return mjds, uJy*1e-6, duJy*1e-6, filters
+
+
+
+
+
 def get_meerlicht_mags():
     """
     Get the MeerLICHT magnitudes.

@@ -255,13 +255,12 @@ def plot_lightcurve(mjds, flux, flux_unc_l, flux_unc_u, uplim_bool=None, log=Fal
     leg1 = ax.legend(loc="upper right", fontsize=14)
 
     ## Set y-axis limits
-    f = 0.5
-    if log: f = 0.9
-    y0 = f*np.min(flux-flux_unc_l)
-    f = 1.2
-    if log: f =1.9
-    y1 = f*np.max(flux+flux_unc_u)
-    plt.ylim([y0, y1])
+    if log: 
+        f = 0.9
+        y0 = f*np.min(flux-flux_unc_l)
+        f =1.9
+        y1 = f*np.max(flux+flux_unc_u)
+        plt.ylim([y0, y1])
 
 
     ## Get x-axis limits
@@ -438,7 +437,7 @@ def plot_optical_data(start_t=0):
 ## PLOTTING ALL DATA
 
 
-def plot_all_data():
+def plot_all_data(dt = 5):
     """
     Function to read the MeerKAT, ATLAS, and Swift/XRT data, and plot it. 
     """
@@ -514,7 +513,7 @@ def plot_all_data():
     
     # Fourth subplot -- Swift/XRT data
 
-    plot_errorbar(ax4, mjds_swift, flux_swift, flux_swift_er_l, flux_swift_er_u, label="Swift/XRT 1-10 keV", colour="#A61C5A") # use the helper function defined above
+    plot_errorbar(ax4, mjds_swift, flux_swift, flux_swift_er_l, flux_swift_er_u, label="Swift/XRT 1–10 keV", colour="#A61C5A") # use the helper function defined above
     ax4.set_ylabel(r"S [erg cm$^{-2}$ s$^{-1}$]")
     ax4.set_yscale('log')
     ax4.set_ylim([2e-14, 3.5e-9])
@@ -527,7 +526,6 @@ def plot_all_data():
 
     ## Set the x-range
     mjds = np.concatenate([mjds_pol, mjds_spec, mjds_atl, mjds_swift])
-    dt = 5
     t0 = start_t - dt
     t1 = end_t + dt 
 
@@ -580,7 +578,7 @@ def plot_all_data():
 # Take the known T0 and P and calculate phi = (T0 + t) % P for all MJDs we have.
 
 
-def phase_folding(mjds, flux, flux_err_l, flux_err_u, uplims_bool=np.array([]), label="1.28 GHz", yaxis_label=r"S$_\nu$ [mJy]", file_name="meerkat", colour="navy"):
+def phase_folding(mjds, flux, flux_err_l, flux_err_u, uplims_bool=np.array([]), label="1.28 GHz", yaxis_label=r"S$_\nu$ [mJy]", file_name="meerkat", colour="navy", T0=T0, P=P):
     """"
     Function to plot the phase-folded time series data. 
 
@@ -704,7 +702,7 @@ def phase_folding_mkt_with_spec():
 
 
     ## Set up the plot
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=FIGSIZE, constrained_layout=False, sharex=True, gridspec_kw={'hspace': 0}) # (8, 6.5)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6.5), constrained_layout=False, sharex=True, gridspec_kw={'hspace': 0}) 
     fig.subplots_adjust(**MARGINS) 
     
     ## Plot the flux density
@@ -735,7 +733,7 @@ def phase_folding_mkt_with_spec():
 
 
 
-def phase_folding_all(dphi=0.1, T0=T0, P=P, binning_weighted_mean=True):
+def phase_folding_all(dphi=0.1, T0=T0, P=P, binning_weighted_mean=True, save=True):
     """"
     Function to read and plot the phase-folded MeerKAT and ATLAS time series data. 
     """
@@ -878,7 +876,7 @@ def phase_folding_all(dphi=0.1, T0=T0, P=P, binning_weighted_mean=True):
     ax3.set_xticks(np.linspace(-0.5, 0.5, 5)) 
 
     fig.tight_layout()
-    plt.savefig(output_file+"phase_folded_centered_all.png", dpi=300)
+    if save: plt.savefig(output_file+"phase_folded_centered_all.png", dpi=300)
     plt.show()
 
 
